@@ -5,7 +5,10 @@ export default {
 	fetch(request, env, ctx) {
 		const url = new URL(request.url);
 		if (url.pathname === "/telemetry") {
-			return handleIngestion(request, env.DB);
+			return handleIngestion(request, env.DB).then((response) => {
+				response.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+				return response;
+			});
 		}
 		if (url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/")) {
 			return handleDashboard(request, env, ctx, url);

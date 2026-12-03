@@ -46,6 +46,7 @@ it("stores telemetry snapshots and preserves filenames and diagnostic text", asy
 	for (const batch of [schema.examples[0], downloadBatch, errorBatch]) {
 		const response = await postBatch(batch);
 		expect(response.status).toBe(204);
+		expect(response.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
 	}
 
 	const saved = await env.DB.prepare(`SELECT app_version, browser_family, os_major_version,
@@ -163,6 +164,9 @@ it("rejects malformed batches and oversized streams without writing events", asy
 		}),
 	});
 	expect([invalid.status, impossibleDate.status, oversized.status]).toEqual([400, 400, 413]);
+	for (const response of [invalid, impossibleDate, oversized]) {
+		expect(response.headers.get("Cross-Origin-Resource-Policy")).toBe("cross-origin");
+	}
 	expect(
 		await env.DB.prepare("SELECT COUNT(*) FROM telemetry_events").first<number>("COUNT(*)"),
 	).toBe(0);
