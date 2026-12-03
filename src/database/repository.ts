@@ -1,58 +1,15 @@
-import { Validator, type Schema } from "@cfworker/json-schema";
-import schema from "../telemetry.schema.json";
+import type { TelemetryBatch } from "../ingestion/validation";
 
-type TelemetryEvent = { eventId: string; occurredAt: string } & (
-	| { type: "startup_attempt" | "startup_success" }
-	| { type: "tool_run"; toolId: string }
-	| { type: "script_download"; fileName: string }
-	| {
-			type: "error";
-			phase: "startup" | "runtime";
-			errorType: string;
-			code?: string;
-			message?: string;
-	  }
-);
-
-interface TelemetryBatch {
-	schemaVersion: number;
-	pageLoadId: string;
-	appVersion?: string;
-	sentAt: string;
-	environment: {
-		browser: { family: string; majorVersion?: number };
-		os: { family: string; majorVersion?: number };
-		deviceType: string;
-		browserLanguage?: string;
-		appLanguage?: string;
-	};
-	display: object;
-	events: TelemetryEvent[];
-}
-
-const validator = new Validator(schema as Schema, "2020-12");
-
-function isCanonicalTimestamp(value: string): boolean {
-	const time = Date.parse(value);
-	return Number.isFinite(time) && new Date(time).toISOString() === value;
-}
-
-export function isTelemetryBatch(value: unknown): value is TelemetryBatch {
-	if (!validator.validate(value).valid) {
-		return false;
-	}
-
-	const batch = value as TelemetryBatch;
-	return (
-		isCanonicalTimestamp(batch.sentAt) &&
-		batch.events.every((event) => isCanonicalTimestamp(event.occurredAt))
-	);
-}
+type BatchGeography = Pick<
+	IncomingRequestCfPropertiesGeographicInformation,
+	"country" | "continent" | "region"
+>;
 
 export async function storeTelemetryBatch(
 	db: D1Database,
 	batch: TelemetryBatch,
 	receivedAtMs: number,
+	geography: BatchGeography | undefined,
 ) {
 	const batchId = crypto.randomUUID();
 	const { browser, os, deviceType, browserLanguage, appLanguage } = batch.environment;
@@ -60,8 +17,8 @@ export async function storeTelemetryBatch(
 		.prepare(`INSERT INTO telemetry_batches (
 			batch_id, page_load_id, schema_version, app_version, sent_at_ms, received_at_ms,
 			browser_family, browser_major_version, os_family, os_major_version, device_type,
-			browser_language, app_language, display_json
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+			browser_language, app_language, display_json, country, continent, region
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 		.bind(
 			batchId,
 			batch.pageLoadId,
@@ -77,6 +34,9 @@ export async function storeTelemetryBatch(
 			browserLanguage ?? null,
 			appLanguage ?? null,
 			JSON.stringify(batch.display),
+			geography?.country ?? null,
+			geography?.continent ?? null,
+			geography?.region ?? null,
 		);
 	const insertEvent = db.prepare(`INSERT INTO telemetry_events (
 		event_id, batch_id, event_index, occurred_at_ms, type, tool_id, file_name,

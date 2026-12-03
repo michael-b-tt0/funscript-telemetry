@@ -99,6 +99,33 @@ it("stores telemetry snapshots and preserves filenames and diagnostic text", asy
 	]);
 });
 
+it("stores Cloudflare geography per batch and uses NULL for missing fields", async () => {
+	const cases = [
+		{
+			cf: { country: "GB", continent: "EU", region: "England" },
+			expected: { country: "GB", continent: "EU", region: "England" },
+		},
+		{ cf: { country: "AU" }, expected: { country: "AU", continent: null, region: null } },
+		{ cf: undefined, expected: { country: null, continent: null, region: null } },
+	];
+	for (const [index, { cf, expected }] of cases.entries()) {
+		const batch = schema.examples[index];
+		const response = await exports.default.fetch(telemetryUrl, {
+			method: "POST",
+			body: JSON.stringify(batch),
+			cf,
+			headers: { "CF-IPCountry": "US" },
+		});
+		expect(response.status).toBe(204);
+		const geography = await env.DB.prepare(
+			"SELECT country, continent, region FROM telemetry_batches WHERE page_load_id = ?",
+		)
+			.bind(batch.pageLoadId)
+			.first();
+		expect(geography).toEqual(expected);
+	}
+});
+
 it("deduplicates concurrent retries and retains new events from a mixed batch", async () => {
 	const batch = schema.examples[1];
 	const firstBatch = { ...batch, events: [batch.events[0]] };

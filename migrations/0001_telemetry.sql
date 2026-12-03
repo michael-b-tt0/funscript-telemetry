@@ -12,7 +12,10 @@ CREATE TABLE telemetry_batches (
     device_type TEXT NOT NULL,
     browser_language TEXT,
     app_language TEXT,
-    display_json TEXT NOT NULL CHECK (json_valid(display_json))
+    display_json TEXT NOT NULL CHECK (json_valid(display_json)),
+    country TEXT,
+    continent TEXT,
+    region TEXT
 ) STRICT;
 
 CREATE TABLE telemetry_events (

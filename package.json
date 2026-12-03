@@ -12,7 +12,8 @@
 		"typecheck": "cf workers types && vp check --no-fmt --no-lint"
 	},
 	"dependencies": {
-		"@cfworker/json-schema": "^4.1.1"
+		"@cfworker/json-schema": "^4.1.1",
+		"chart.js": "^4.6.2"
 	},
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "^2.0.0-rc.0",

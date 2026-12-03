@@ -1,0 +1,257 @@
+:root {
+	font-family: system-ui, "Segoe UI", sans-serif;
+	color: #172c38;
+	background: #f4f7f7;
+	font-synthesis: none;
+}
+
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+}
+main {
+	width: min(100% - 2rem, 75rem);
+	margin: 0 auto;
+	padding: 3.25rem 0;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+	margin: 0;
+}
+
+.dashboard-nav {
+	display: flex;
+	gap: 1.25rem;
+	border-bottom: 1px solid #d7e3e3;
+	margin-bottom: 1.65rem;
+}
+.dashboard-nav a {
+	color: #415663;
+	font-size: 0.9rem;
+	font-weight: 650;
+	text-decoration: none;
+	padding: 0 0.15rem 0.65rem;
+	border-bottom: 2px solid transparent;
+}
+.dashboard-nav a:is(:hover, [aria-current]) {
+	color: #075d55;
+	border-bottom-color: #087f75;
+}
+
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: end;
+	gap: 1rem;
+	margin-bottom: 1.65rem;
+}
+.application {
+	color: #146b65;
+	font-size: 0.86rem;
+	font-weight: 650;
+	margin-bottom: 0.45rem;
+}
+h1 {
+	font-size: clamp(2rem, 4vw, 3rem);
+	font-weight: 700;
+	letter-spacing: -0.045em;
+	line-height: 1.1;
+}
+.period {
+	margin-top: 0.65rem;
+	color: #536371;
+}
+.range {
+	display: flex;
+	gap: 0.2rem;
+	border: 1px solid #d7e3e3;
+	background: #fff;
+	padding: 0.2rem;
+	border-radius: 0.65rem;
+	white-space: nowrap;
+}
+.range a {
+	color: #415663;
+	text-decoration: none;
+	font-size: 0.875rem;
+	font-weight: 650;
+	border-radius: 0.45rem;
+	padding: 0.55rem 0.9rem;
+}
+.range a:is(:hover, [aria-current]) {
+	background: #e3f2ef;
+	color: #075d55;
+}
+.range a:focus-visible {
+	outline: 2px solid #087f75;
+	outline-offset: 2px;
+}
+
+.metrics,
+.charts {
+	display: grid;
+	gap: 1rem;
+}
+.metrics {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-bottom: 1rem;
+}
+.charts {
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.metric,
+.chart-card {
+	border: 1px solid #d7e3e3;
+	background: #fff;
+	border-radius: 0.8rem;
+	min-width: 0;
+	padding: 1.2rem;
+}
+.metric dt {
+	color: #405866;
+	font-size: 0.9rem;
+	font-weight: 650;
+}
+.metric strong {
+	display: block;
+	margin: 0.35rem 0 0.2rem;
+	font-size: clamp(1.55rem, 3vw, 2.35rem);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.04em;
+}
+.metric:last-child strong {
+	color: #076d64;
+}
+.metric p,
+.chart-card p,
+.footnote {
+	color: #536371;
+	font-size: 0.85rem;
+	line-height: 1.45;
+}
+h2 {
+	font-size: 1.15rem;
+	letter-spacing: -0.015em;
+	margin-bottom: 0.2rem;
+}
+.canvas-wrap {
+	position: relative;
+	height: 16rem;
+	margin-top: 1rem;
+}
+.chart-card .empty {
+	display: grid;
+	place-items: center;
+	text-align: center;
+	padding: 1rem;
+	min-height: 12rem;
+	margin-top: 1rem;
+	border-radius: 0.5rem;
+	background: #f4f7f7;
+}
+.footnote {
+	margin-top: 1rem;
+}
+
+.batches-scroll,
+.batch-empty {
+	background: #fff;
+	border: 1px solid #d7e3e3;
+	border-radius: 0.8rem;
+}
+.batches-scroll {
+	overflow-x: auto;
+}
+.batch-empty {
+	padding: 1.2rem;
+	color: #536371;
+}
+.batches-table {
+	width: 100%;
+	min-width: 51rem;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 0.9rem;
+	line-height: 1.45;
+}
+.batches-table th,
+.batches-table td {
+	padding: 0.85rem 1rem;
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: anywhere;
+}
+.batches-table th {
+	background: #edf4f3;
+	color: #405866;
+}
+.batches-table th:nth-child(1) {
+	width: 16%;
+}
+.batches-table th:nth-child(2) {
+	width: 25%;
+}
+.batches-table th:nth-child(3) {
+	width: 18%;
+}
+.batches-table th:nth-child(4) {
+	width: 14%;
+}
+.batches-table td {
+	border-top: 1px solid #dfe8e8;
+}
+.batches-table tbody tr:nth-child(even) {
+	background: #f8faf9;
+}
+.batch-secondary {
+	display: block;
+	color: #536371;
+	font-size: 0.8rem;
+}
+.batches-table summary {
+	cursor: pointer;
+	color: #075d55;
+	font-weight: 650;
+}
+.batch-events {
+	list-style: none;
+	padding: 0;
+	margin: 0.55rem 0 0;
+}
+.batch-events li {
+	border-top: 1px solid #dfe8e8;
+	padding-top: 0.55rem;
+	margin-top: 0.55rem;
+}
+.batch-events p {
+	white-space: pre-wrap;
+}
+
+@media (max-width: 54rem) {
+	.metrics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.charts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 32rem) {
+	main {
+		padding: 1.75rem 0;
+	}
+	.page-header {
+		align-items: start;
+		flex-direction: column;
+	}
+	.metric,
+	.chart-card {
+		padding: 0.9rem;
+	}
+}
